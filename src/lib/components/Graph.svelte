@@ -10,6 +10,8 @@
     import { evaluateQuadratic } from "#lib/math/quadratic/quadratic.ts";
     import type { Quadratic, EvaluateFunction } from "#lib/math/quadratic/quadratic.ts";
     
+    import { QuadraticModel } from "#lib/math/quadratic/quadraticModel.svelte.ts";
+
     //import { evaluateQuadraticDerivative } from "#lib/math/quadratic/differentiation.ts";
     //import { pointAlongLine } from "#lib/viewport/geometry/lineGeometry.svelte.ts"
     //import type { Line2D } from "#lib/viewport/types.ts";
@@ -36,23 +38,38 @@
     const h: number = 0.1;
 
     //const quadratic: Quadratic = { form: "standard", coefficients: {a: 1, b: -5 , c:6 } };
-    const quadratic: Quadratic = { form: "vertex", coefficients: { a: 2, h: 3, k:-5 } };
+    //const quadratic: Quadratic = { form: "vertex", coefficients: { a: 2, h: 3, k:-5 } };
     //const quadratic: Quadratic = { form: "factored", coefficients: {a: 1, r1:3, r2:2 } };
+    
+    const quadratic = new QuadraticModel({
+        form: "vertex",
+        coefficients: {
+            a: 2,
+            h: 3,
+            k: -5
+        }
+    });
 
     const tangentGeo = new TangentLineGeometry(
         viewport,
-        quadratic,
-        3.1
+        quadratic.definition,
+        3
     );
 
-    const evaluator: EvaluateFunction =
-        (x) => evaluateQuadratic(quadratic, x);
-    
-    
-    const pathString = $derived(createPath(evaluator, viewport.xRange, h));
+    const pathString = $derived(
+        createPath(
+            (x) => quadratic.evaluate(x),
+            viewport.xRange,
+            h
+        )
+    );
 
 
-    function createPath(evaluator: EvaluateFunction, r: Range, h: number): string
+    function createPath(
+        evaluator: EvaluateFunction,
+        r: Range,
+        h: number
+    ): string
     {
         if(h <= 0 || !Number.isFinite(h))
             return "";
@@ -69,7 +86,7 @@
         for (let n = 0; n <= maxIndex; n++)
         {
             const x = r.min + (n * h)
-            const y = evaluator(x);
+            const y = quadratic.evaluate(x);
             const t = viewport.worldToViewport({x, y});
             d += `${n === 0 ? "M" : " L"} ${t.x} ${t.y}`
         }

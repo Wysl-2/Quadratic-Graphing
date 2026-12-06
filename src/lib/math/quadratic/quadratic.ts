@@ -30,7 +30,7 @@ export type FactoredCoefficients = {
     r2: number;
 };
 
-export type EvaluateFunction = (x: number) => number;
+
 
 export function evaluateStandardCoefficients(q: StandardCoefficients, x: number): number
 {

@@ -2,7 +2,7 @@ import type { Viewport } from
         "#lib/viewport/viewport.svelte.ts";
 
 import type { EvaluateFunction } from
-        "#lib/math/quadratic/quadratic.ts";
+        "#lib/math/types.ts"
 
 export class FunctionGeometry {
 

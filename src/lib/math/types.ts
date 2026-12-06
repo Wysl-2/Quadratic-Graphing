@@ -1,0 +1,1 @@
+export type EvaluateFunction = (x: number) => number;

@@ -8,9 +8,9 @@
     import TangentLineEditor from
             "#lib/components/TangentLineEditor.svelte";
 
-    let { quadratic, tangent }: {
+    let { quadratic, tangents }: {
         quadratic: QuadraticModel;
-        tangent: TangentLineGeometry;
+        tangents: TangentLineGeometry[];
     } = $props();
 
     const equations = {
@@ -130,7 +130,9 @@
         {/each}
     </div>
 
-    <TangentLineEditor {tangent} />
+    {#each tangents as tangent (tangent)}
+        <TangentLineEditor {tangent} />
+    {/each}
 
 </div>
 

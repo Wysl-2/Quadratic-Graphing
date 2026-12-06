@@ -7,16 +7,18 @@
     import { FunctionGeometry } from "#lib/viewport/geometry/functionGeometry.svelte.ts";
     import { createSvgViewportAction } from "#lib/viewport/controls/viewportControls.ts";
 
+    import type { QuadraticGraphEntry } from
+            "#lib/graph/types.ts";
+
+    import { createQuadraticGraphEntry } from
+            "#lib/graph/quadraticGraphEntry.ts";
+
     import type { Vector2, Range } from '#lib/viewport/types.ts';
     
     import { QuadraticModel } from "#lib/math/quadratic/quadraticModel.svelte.ts";
     
     import QuadraticEditor from "#lib/components/QuadraticEditor.svelte";
-
-    //import { evaluateQuadraticDerivative } from "#lib/math/quadratic/differentiation.ts";
-    //import { pointAlongLine } from "#lib/viewport/geometry/lineGeometry.svelte.ts"
-    //import type { Line2D } from "#lib/viewport/types.ts";
-
+    
     const viewport = new Viewport({width: 800, height: 800});
     const grid = new Grid({gridSpacing: 1});
     const axes = new AxesGeometry(viewport);
@@ -34,29 +36,44 @@
 
     let pointerCoordinates: Vector2 = $state({x: 0, y: 0});
     let enableViewportAxis: boolean = $state(false);
-    
-    const step: number = 0.1;
-    
-    const quadratic = new QuadraticModel({
-        form: "vertex",
-        coefficients: {
-            a: 2,
-            h: 3,
-            k: -5
-        }
-    });
 
-    const tangentGeo = new TangentLineGeometry(
-        viewport,
-        quadratic,
-        3
-    );
+    let entries: QuadraticGraphEntry[] = $state([
+        createQuadraticGraphEntry(
+            viewport,
+            {
+                form: "vertex",
+                coefficients: {
+                    a: 2,
+                    h: 3,
+                    k: -5
+                }
+            },
+            [3]
+        )
+    ]);
     
-    const quadraticGeo = new FunctionGeometry(
-        viewport,
-        (x) => quadratic.evaluate(x),
-        step
-    );
+    // const step: number = 0.1;
+    //
+    // const quadratic = new QuadraticModel({
+    //     form: "vertex",
+    //     coefficients: {
+    //         a: 2,
+    //         h: 3,
+    //         k: -5
+    //     }
+    // });
+    //
+    // const tangentGeo = new TangentLineGeometry(
+    //     viewport,
+    //     quadratic,
+    //     3
+    // );
+    //
+    // const quadraticGeo = new FunctionGeometry(
+    //     viewport,
+    //     (x) => quadratic.evaluate(x),
+    //     step
+    // );
 </script>
 
 <div class="graph-layout">
@@ -140,27 +157,42 @@
                         stroke="black"
                 />
             {/each}
-            <path
-                    d={quadraticGeo.path}
-                    stroke="orange"
-                    stroke-width="2"
-                    fill="none"
-            />
-            <line
-                    x1={tangentGeo.line.start.x}
-                    y1={tangentGeo.line.start.y}
-                    x2={tangentGeo.line.end.x}
-                    y2={tangentGeo.line.end.y}
-                    stroke="blue"
-                    stroke-width="1"
-            />
+            {#each entries as entry (entry.model)}
+
+                <!-- Draw function curve -->
+                <path
+                        d={entry.geometry.path}
+                        stroke="orange"
+                        stroke-width="2"
+                        fill="none"
+                />
+
+                <!-- Draw associated tangent lines -->
+                {#each entry.tangents as tangent (tangent)}
+
+                    <line
+                            x1={tangent.line.start.x}
+                            y1={tangent.line.start.y}
+                            x2={tangent.line.end.x}
+                            y2={tangent.line.end.y}
+                            stroke="blue"
+                            stroke-width="1"
+                    />
+
+                {/each}
+
+            {/each}
             
         </svg>
     </div>
-    <QuadraticEditor
-            {quadratic}
-            tangent={tangentGeo}
-    />
+    {#each entries as entry (entry.model)}
+
+        <QuadraticEditor
+                quadratic={entry.model}
+                tangents={entry.tangents}
+        />
+
+    {/each}
 </div>
 
 
@@ -177,6 +209,10 @@
     }
 
     .controls-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
         width: 320px;
         flex-shrink: 0;
     }

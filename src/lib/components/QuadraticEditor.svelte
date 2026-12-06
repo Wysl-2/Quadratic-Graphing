@@ -2,8 +2,15 @@
     import type { QuadraticModel } from
             "#lib/math/quadratic/quadraticModel.svelte.ts";
 
-    let { quadratic }: {
+    import type { TangentLineGeometry } from
+            "#lib/viewport/geometry/tangentLineGeometry.svelte.ts";
+
+    import TangentLineEditor from
+            "#lib/components/TangentLineEditor.svelte";
+
+    let { quadratic, tangent }: {
         quadratic: QuadraticModel;
+        tangent: TangentLineGeometry;
     } = $props();
 
     const equations = {
@@ -70,7 +77,7 @@
         }
 
         if (name === "a" && value === 0) {
-            value = previousValue > 0 ? -1 : 1;
+            value = previousValue > 0 ? -0.1 : 0.1;
         }
 
         Object.assign(quadratic.coefficients, {
@@ -110,7 +117,7 @@
 
                 <input
                         type="number"
-                        step="any"
+                        step={0.1}
                         value={value}
                         onchange={(event) =>
                         updateCoefficient(
@@ -122,6 +129,8 @@
             </label>
         {/each}
     </div>
+
+    <TangentLineEditor {tangent} />
 
 </div>
 

@@ -97,106 +97,128 @@
     
 </script>
 
-<div class="graph-container">
-    <div>
-        x: {pointerCoordinates.x.toFixed(3)}
-        y: {pointerCoordinates.y.toFixed(3)}
+<div class="graph-layout">
+    <div class="graph-container">
+        <div>
+            x: {pointerCoordinates.x.toFixed(3)}
+            y: {pointerCoordinates.y.toFixed(3)}
+        </div>
+        <svg
+                role = "img"
+                aria-label="Interactive graph viewport"
+                width={viewport.width}
+                height={viewport.height}
+                viewBox={`0 0 ${viewport.width} ${viewport.height}`}
+                use:controls
+        >
+            
+    
+            {#if enableViewportAxis}
+            <!-- Draw viewport x axis -->
+            <line
+                    x1="0"
+                    y1={viewport.center.y}
+                    x2={viewport.width}
+                    y2={viewport.center.y}
+                    stroke="blue"
+                    stroke-width="2"
+                    stroke-dasharray="5,5"
+            />
+            <!-- Draw viewport y axis -->
+            <line
+                    x1={viewport.center.x}
+                    y1="0"
+                    x2={viewport.center.x}
+                    y2={viewport.height}
+                    stroke="yellow"
+                    stroke-width="2"
+                    stroke-dasharray="5,5"
+            />
+            {/if}
+            
+            <!-- Draw Grid -->
+            {#each gridGeo.xGridLines as line}
+                <line
+                        x1={line.start.x}
+                        y1={line.start.y}
+                        x2={line.end.x}
+                        y2={line.end.y}
+                        stroke="lightgrey"/>
+            {/each}
+    
+            {#each gridGeo.yGridLines as line}
+                <line
+                        x1={line.start.x}
+                        y1={line.start.y}
+                        x2={line.end.x}
+                        y2={line.end.y}
+                        stroke="lightgrey"/>
+            {/each}
+            
+            <!-- Draw graph x axis -->
+            <line x1="0" y1={viewport.visibleOrigin.y} x2={viewport.width} y2={viewport.visibleOrigin.y} stroke="black" />
+            {#each axes.xAxisMarkings as marking}
+                <line
+                        x1={marking.start.x}
+                        y1={marking.start.y}
+                        x2={marking.end.x}
+                        y2={marking.end.y}
+                        stroke="black"
+                />
+            {/each}
+    
+            <!-- Draw graph y axis -->
+            <line x1={viewport.visibleOrigin.x} y1="0" x2={viewport.visibleOrigin.x} y2={viewport.height} stroke="black" />
+            {#each axes.yAxisMarkings as marking}
+                <line
+                        x1={marking.start.x}
+                        y1={marking.start.y}
+                        x2={marking.end.x}
+                        y2={marking.end.y}
+                        stroke="black"
+                />
+            {/each}
+            <path
+                    d={pathString}
+                    stroke="orange"
+                    stroke-width="2"
+                    fill="none"
+            />
+            <line
+                    x1={tangentGeo.line.start.x}
+                    y1={tangentGeo.line.start.y}
+                    x2={tangentGeo.line.end.x}
+                    y2={tangentGeo.line.end.y}
+                    stroke="blue"
+                    stroke-width="1"
+            />
+            
+        </svg>
     </div>
-    <svg
-            role = "img"
-            aria-label="Interactive graph viewport"
-            width={viewport.width}
-            height={viewport.height}
-            viewBox={`0 0 ${viewport.width} ${viewport.height}`}
-            use:controls
-    >
-        
-
-        {#if enableViewportAxis}
-        <!-- Draw viewport x axis -->
-        <line
-                x1="0"
-                y1={viewport.center.y}
-                x2={viewport.width}
-                y2={viewport.center.y}
-                stroke="blue"
-                stroke-width="2"
-                stroke-dasharray="5,5"
-        />
-        <!-- Draw viewport y axis -->
-        <line
-                x1={viewport.center.x}
-                y1="0"
-                x2={viewport.center.x}
-                y2={viewport.height}
-                stroke="yellow"
-                stroke-width="2"
-                stroke-dasharray="5,5"
-        />
-        {/if}
-        
-        <!-- Draw Grid -->
-        {#each gridGeo.xGridLines as line}
-            <line
-                    x1={line.start.x}
-                    y1={line.start.y}
-                    x2={line.end.x}
-                    y2={line.end.y}
-                    stroke="lightgrey"/>
-        {/each}
-
-        {#each gridGeo.yGridLines as line}
-            <line
-                    x1={line.start.x}
-                    y1={line.start.y}
-                    x2={line.end.x}
-                    y2={line.end.y}
-                    stroke="lightgrey"/>
-        {/each}
-        
-        <!-- Draw graph x axis -->
-        <line x1="0" y1={viewport.visibleOrigin.y} x2={viewport.width} y2={viewport.visibleOrigin.y} stroke="black" />
-        {#each axes.xAxisMarkings as marking}
-            <line
-                    x1={marking.start.x}
-                    y1={marking.start.y}
-                    x2={marking.end.x}
-                    y2={marking.end.y}
-                    stroke="black"
-            />
-        {/each}
-
-        <!-- Draw graph y axis -->
-        <line x1={viewport.visibleOrigin.x} y1="0" x2={viewport.visibleOrigin.x} y2={viewport.height} stroke="black" />
-        {#each axes.yAxisMarkings as marking}
-            <line
-                    x1={marking.start.x}
-                    y1={marking.start.y}
-                    x2={marking.end.x}
-                    y2={marking.end.y}
-                    stroke="black"
-            />
-        {/each}
-        <path
-                d={pathString}
-                stroke="orange"
-                stroke-width="2"
-                fill="none"
-        />
-        <line
-                x1={tangentGeo.line.start.x}
-                y1={tangentGeo.line.start.y}
-                x2={tangentGeo.line.end.x}
-                y2={tangentGeo.line.end.y}
-                stroke="blue"
-                stroke-width="1"
-        />
-        
-    </svg>
+    <QuadraticEditor
+            {quadratic}
+            tangent={tangentGeo}
+    />
 </div>
-<QuadraticEditor {quadratic} />
+
 
 <style>
+    .graph-layout {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .graph-container {
+        flex-shrink: 0;
+    }
+
+    .controls-container {
+        width: 320px;
+        flex-shrink: 0;
+    }
+    
     svg {
         background-color: white;
         border: 1px solid black;

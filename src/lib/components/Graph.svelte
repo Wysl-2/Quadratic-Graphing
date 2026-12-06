@@ -3,15 +3,16 @@
     import { Grid } from "#lib/viewport/grid.svelte.ts"
     import { GridGeometry } from "#lib/viewport/geometry/gridGeometry.svelte.ts";
     import { AxesGeometry } from "#lib/viewport/geometry/axesGeometry.svelte.ts";
+    import { TangentLineGeometry } from "#lib/viewport/geometry/tangentLineGeometry.svelte.ts";
     import { createSvgViewportAction } from "#lib/viewport/controls/viewportControls.ts";
 
     import type { Vector2, Range } from '#lib/viewport/types.ts';
     import { evaluateQuadratic } from "#lib/math/quadratic/quadratic.ts";
     import type { Quadratic, EvaluateFunction } from "#lib/math/quadratic/quadratic.ts";
-    import { evaluateQuadraticDerivative } from "#lib/math/quadratic/differentiation.ts";
-    import { pointAlongLine } from "#lib/viewport/geometry/lineGeometry.svelte.ts"
     
-    import type { Line2D } from "#lib/viewport/types.ts";
+    //import { evaluateQuadraticDerivative } from "#lib/math/quadratic/differentiation.ts";
+    //import { pointAlongLine } from "#lib/viewport/geometry/lineGeometry.svelte.ts"
+    //import type { Line2D } from "#lib/viewport/types.ts";
 
     const viewport = new Viewport({width: 800, height: 800});
     const grid = new Grid({gridSpacing: 1});
@@ -34,34 +35,18 @@
     const MAX_SAMPLES = 100000
     const h: number = 0.1;
 
-    //const quadratic: Quadratic = { form: "standard", coefficients: {a: 1, b: -4 , c:2 } };
-    const quadratic: Quadratic = { form: "vertex", coefficients: { a: 1, h: 2, k:-2 } };
-    // const quadratic: Quadratic = { form: "factored", coefficients: {a: 1, r1:(2 + Math.sqrt(2)), r2:(2 - Math.sqrt(2)) } };
+    //const quadratic: Quadratic = { form: "standard", coefficients: {a: 1, b: -5 , c:6 } };
+    const quadratic: Quadratic = { form: "vertex", coefficients: { a: 2, h: 3, k:-5 } };
+    //const quadratic: Quadratic = { form: "factored", coefficients: {a: 1, r1:3, r2:2 } };
+
+    const tangentGeo = new TangentLineGeometry(
+        viewport,
+        quadratic,
+        3.1
+    );
 
     const evaluator: EvaluateFunction =
         (x) => evaluateQuadratic(quadratic, x);
-
-
-    const x = 3
-    const point: Vector2 = { x, y: evaluator(x) };
-    
-    const slope = evaluateQuadraticDerivative(quadratic, point.x)
-    console.log(slope)
-
-    // Move right
-    const right = pointAlongLine(point, slope, 3);
-
-    // Move left
-    const left = pointAlongLine(point, slope, -3);
-
-    const line: Line2D = $derived({
-        start: viewport.worldToViewport(left),
-        end: viewport.worldToViewport(right)
-    });
-
-    console.log(right); // { x: 5, y: 6 }
-    console.log(left);  // { x: 3, y: -2 }
-    //const y = evaluateQuadratic(quadratic, 4);
     
     
     const pathString = $derived(createPath(evaluator, viewport.xRange, h));
@@ -180,13 +165,14 @@
                 fill="none"
         />
         <line
-                x1={line.start.x}
-                y1={line.start.y}
-                x2={line.end.x}
-                y2={line.end.y}
+                x1={tangentGeo.line.start.x}
+                y1={tangentGeo.line.start.y}
+                x2={tangentGeo.line.end.x}
+                y2={tangentGeo.line.end.y}
                 stroke="blue"
                 stroke-width="1"
         />
+        
     </svg>
 </div>
 

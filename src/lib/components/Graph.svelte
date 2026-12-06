@@ -4,6 +4,7 @@
     import { GridGeometry } from "#lib/viewport/geometry/gridGeometry.svelte.ts";
     import { AxesGeometry } from "#lib/viewport/geometry/axesGeometry.svelte.ts";
     import { TangentLineGeometry } from "#lib/viewport/geometry/tangentLineGeometry.svelte.ts";
+    import { FunctionGeometry } from "#lib/viewport/geometry/functionGeometry.svelte.ts";
     import { createSvgViewportAction } from "#lib/viewport/controls/viewportControls.ts";
 
     import type { Vector2, Range } from '#lib/viewport/types.ts';
@@ -36,12 +37,13 @@
     let pointerCoordinates: Vector2 = $state({x: 0, y: 0});
     let enableViewportAxis: boolean = $state(false);
     
-    const MAX_SAMPLES = 100000
-    const h: number = 0.1;
+    //const MAX_SAMPLES = 100000
 
     //const quadratic: Quadratic = { form: "standard", coefficients: {a: 1, b: -5 , c:6 } };
     //const quadratic: Quadratic = { form: "vertex", coefficients: { a: 2, h: 3, k:-5 } };
     //const quadratic: Quadratic = { form: "factored", coefficients: {a: 1, r1:3, r2:2 } };
+
+    const step: number = 0.1;
     
     const quadratic = new QuadraticModel({
         form: "vertex",
@@ -57,43 +59,49 @@
         quadratic,
         3
     );
-
-    const pathString = $derived(
-        createPath(
-            (x) => quadratic.evaluate(x),
-            viewport.xRange,
-            h
-        )
+    
+    const quadraticGeo = new FunctionGeometry(
+        viewport,
+        (x) => quadratic.evaluate(x),
+        step
     );
 
-
-    function createPath(
-        evaluator: EvaluateFunction,
-        r: Range,
-        h: number
-    ): string
-    {
-        if(h <= 0 || !Number.isFinite(h))
-            return "";
-        if(!Number.isFinite(r.min) ||
-            !Number.isFinite(r.max) ||
-            r.min >= r.max) {
-            return "";
-        }
-        const maxIndex = Math.floor((r.max - r.min) / h);
-        const sampleCount = maxIndex + 1;
-        if (!Number.isFinite(sampleCount) || sampleCount > MAX_SAMPLES)
-            return "";
-        let d = "";
-        for (let n = 0; n <= maxIndex; n++)
-        {
-            const x = r.min + (n * h)
-            const y = quadratic.evaluate(x);
-            const t = viewport.worldToViewport({x, y});
-            d += `${n === 0 ? "M" : " L"} ${t.x} ${t.y}`
-        }
-        return d
-    }
+    // const pathString = $derived(
+    //     createPath(
+    //         (x) => quadratic.evaluate(x),
+    //         viewport.xRange,
+    //         h
+    //     )
+    // );
+    //
+    //
+    // function createPath(
+    //     evaluator: EvaluateFunction,
+    //     r: Range,
+    //     h: number
+    // ): string
+    // {
+    //     if(h <= 0 || !Number.isFinite(h))
+    //         return "";
+    //     if(!Number.isFinite(r.min) ||
+    //         !Number.isFinite(r.max) ||
+    //         r.min >= r.max) {
+    //         return "";
+    //     }
+    //     const maxIndex = Math.floor((r.max - r.min) / h);
+    //     const sampleCount = maxIndex + 1;
+    //     if (!Number.isFinite(sampleCount) || sampleCount > MAX_SAMPLES)
+    //         return "";
+    //     let d = "";
+    //     for (let n = 0; n <= maxIndex; n++)
+    //     {
+    //         const x = r.min + (n * h)
+    //         const y = quadratic.evaluate(x);
+    //         const t = viewport.worldToViewport({x, y});
+    //         d += `${n === 0 ? "M" : " L"} ${t.x} ${t.y}`
+    //     }
+    //     return d
+    // }
     
 </script>
 
@@ -179,7 +187,7 @@
                 />
             {/each}
             <path
-                    d={pathString}
+                    d={quadraticGeo.path}
                     stroke="orange"
                     stroke-width="2"
                     fill="none"

@@ -11,6 +11,8 @@
     import type { Quadratic, EvaluateFunction } from "#lib/math/quadratic/quadratic.ts";
     
     import { QuadraticModel } from "#lib/math/quadratic/quadraticModel.svelte.ts";
+    
+    import QuadraticEditor from "#lib/components/QuadraticEditor.svelte";
 
     //import { evaluateQuadraticDerivative } from "#lib/math/quadratic/differentiation.ts";
     //import { pointAlongLine } from "#lib/viewport/geometry/lineGeometry.svelte.ts"
@@ -52,7 +54,7 @@
 
     const tangentGeo = new TangentLineGeometry(
         viewport,
-        quadratic.definition,
+        quadratic,
         3
     );
 
@@ -192,6 +194,7 @@
         
     </svg>
 </div>
+<QuadraticEditor {quadratic} />
 
 <style>
     svg {
